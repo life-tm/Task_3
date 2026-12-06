@@ -1,0 +1,1 @@
+{"uuid": "d3e1932c-d68c-4f72-b0fb-b22d99819d58", "children": ["e3712e37-75f4-4a23-8f62-acfdad1e7c5b"], "befores": [{"name": "authorized_driver", "status": "passed", "start": 1796587083426, "stop": 1796587083959}], "afters": [{"name": "authorized_driver::<lambda>", "start": 1796587087266}], "start": 1796587083426, "stop": 1796587087266}
