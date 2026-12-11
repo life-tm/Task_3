@@ -2,6 +2,7 @@ import allure
 from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
+from locators.main_page_locators import MainPageLocators
 
 
 class BasePage:
@@ -16,12 +17,21 @@ class BasePage:
     def find_visible_element(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator))
 
+    def find_visible_elements(self, locator):
+        self.find_visible_element(locator)
+        return self.driver.find_elements(*locator)
+
     def click_element(self, locator):
-        # Ждём, пока исчезнет оверлей загрузки (если он есть на странице)
-        self.wait.until(
-            EC.invisibility_of_element_located(("xpath", "//div[contains(@class, 'Modal_modal_overlay')]"))
-        )
+        self.wait.until(EC.invisibility_of_element_located(MainPageLocators.MODAL_OVERLAY))
         element = self.wait.until(EC.element_to_be_clickable(locator))
+        try:
+            element.click()
+        except ElementClickInterceptedException:
+            self.driver.execute_script("arguments[0].click();", element)
+
+    def click_visible_element(self, locator):
+        """Клик по видимому элементу без ожидания исчезновения оверлея (для кнопок внутри модальных окон)."""
+        element = self.find_visible_element(locator)
         try:
             element.click()
         except ElementClickInterceptedException:
@@ -40,6 +50,12 @@ class BasePage:
 
     def wait_for_url_contains(self, partial_url: str):
         self.wait.until(EC.url_contains(partial_url))
+
+    def wait_invisibility(self, locator) -> bool:
+        return bool(self.wait.until(EC.invisibility_of_element_located(locator)))
+
+    def wait_until(self, condition):
+        return self.wait.until(condition)
 
     def drag_and_drop_element(self, source_locator, target_locator):
         source = self.find_visible_element(source_locator)

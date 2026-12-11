@@ -1,6 +1,4 @@
 import allure
-from selenium.common.exceptions import ElementClickInterceptedException
-from selenium.webdriver.support import expected_conditions as EC
 from locators.main_page_locators import MainPageLocators
 from pages.base_page import BasePage
 
@@ -28,16 +26,11 @@ class MainPage(BasePage):
 
     @allure.step("Закрыть модальное окно кликом по крестику")
     def close_modal_by_cross(self):
-        button = self.wait.until(EC.visibility_of_element_located(MainPageLocators.MODAL_CLOSE_BUTTON))
-        try:
-            button.click()
-        except ElementClickInterceptedException:
-            self.driver.execute_script("arguments[0].click();", button)
+        self.click_visible_element(MainPageLocators.MODAL_CLOSE_BUTTON)
 
     @allure.step("Проверить, что окно деталей ингредиента закрыто")
     def is_ingredient_modal_closed(self) -> bool:
-        return bool(self.wait.until(EC.invisibility_of_element_located(MainPageLocators.INGREDIENT_MODAL_HEADER)))
-
+        return self.wait_invisibility(MainPageLocators.INGREDIENT_MODAL_HEADER)
 
     @allure.step("Перетащить ингредиент в конструктор")
     def add_bun_to_order(self):
@@ -56,8 +49,7 @@ class MainPage(BasePage):
 
     @allure.step("Получить номер оформленного заказа из модального окна")
     def get_created_order_number(self) -> str:
-        # Ожидаем, пока дефолтный номер '9999' сменится на реальный номер заказа
-        self.wait.until(
-            lambda d: self.find_visible_element(MainPageLocators.ORDER_NUMBER_IN_MODAL).text != "9999"
+        self.wait_until(
+            lambda _: self.get_text(MainPageLocators.ORDER_NUMBER_IN_MODAL) != "9999"
         )
         return self.get_text(MainPageLocators.ORDER_NUMBER_IN_MODAL)

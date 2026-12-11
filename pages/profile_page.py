@@ -14,8 +14,7 @@ class ProfilePage(BasePage):
 
     @allure.step("Получить список номеров заказов из истории пользователя")
     def get_user_order_numbers(self) -> list[str]:
-        self.find_visible_element(ProfilePageLocators.HISTORY_ORDER_NUMBERS)
-        elements = self.driver.find_elements(*ProfilePageLocators.HISTORY_ORDER_NUMBERS)
+        elements = self.find_visible_elements(ProfilePageLocators.HISTORY_ORDER_NUMBERS)
         return [el.text.lstrip("#0") for el in elements]
 
     @allure.step("Нажать кнопку «Выход»")

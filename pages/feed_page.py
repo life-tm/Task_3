@@ -22,17 +22,16 @@ class FeedPage(BasePage):
 
     @allure.step("Получить список всех номеров заказов в ленте")
     def get_all_feed_order_numbers(self) -> list[str]:
-        self.find_visible_element(FeedPageLocators.ALL_FEED_ORDER_NUMBERS)
-        elements = self.driver.find_elements(*FeedPageLocators.ALL_FEED_ORDER_NUMBERS)
+        elements = self.find_visible_elements(FeedPageLocators.ALL_FEED_ORDER_NUMBERS)
         return [el.text.lstrip("#0") for el in elements]
 
     @allure.step("Дождаться появления номера заказа {order_number} в разделе «В работе»")
     def is_order_in_progress(self, order_number: str) -> bool:
         clean_number = order_number.lstrip("0")
-        self.wait.until(
-            lambda d: any(
+        self.wait_until(
+            lambda _: any(
                 clean_number in el.text
-                for el in d.find_elements(*FeedPageLocators.IN_PROGRESS_ORDER_NUMBERS)
+                for el in self.find_visible_elements(FeedPageLocators.IN_PROGRESS_ORDER_NUMBERS)
             )
         )
         return True
